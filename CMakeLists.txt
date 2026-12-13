@@ -37,6 +37,33 @@ if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/user.cmake")
 	include("${CMAKE_CURRENT_LIST_DIR}/user.cmake")
 endif ()
 
+##
+## Fix for the ONNX Runtime download since the one in the Piper cmake config is gone from GitHub.
+## Newer version like Piper 1.8.0 are relying on the ONNX Runtime from Nuget.
+## Here another location (https://dl.photoprism.app/onnx/runtime/) overriding the default from the piper configuration.
+##
+set(ONNXRUNTIME_URL "" CACHE STRING "URL to download the ONNX Runtime from.")
+set(ONNXRUNTIME_URL "https://dl.photoprism.app/onnx/runtime/v${ONNXRUNTIME_VERSION}/onnxruntime-")
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	if (SF_ARCHITECTURE STREQUAL "x86_64")
+		string(APPEND ONNXRUNTIME_URL "linux-x64-${ONNXRUNTIME_VERSION}.tgz")
+	elseif (SF_ARCHITECTURE STREQUAL "aarch64")
+		string(APPEND ONNXRUNTIME_URL "linux-aarch64-${ONNXRUNTIME_VERSION}.tgz")
+	else ()
+		message(SEND_ERROR "Unsupported architecture: ${SF_ARCHITECTURE}")
+	endif ()
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+	if (SF_ARCHITECTURE STREQUAL "x86_64")
+		string(APPEND ONNXRUNTIME_URL "win-x64-${ONNXRUNTIME_VERSION}.zip")
+	elseif (SF_ARCHITECTURE STREQUAL "aarch64")
+		string(APPEND ONNXRUNTIME_URL "win-arm64-${ONNXRUNTIME_VERSION}.zip")
+	else ()
+		message(SEND_ERROR "Unsupported architecture: ${SF_ARCHITECTURE}")
+	endif ()
+else ()
+	message(SEND_ERROR "Unsupported platform: ${CMAKE_SYSTEM_NAME}")
+endif ()
+
 # Add top target for displaying info on the compiled target where Sf_AddExifTarget() is called on.
 add_custom_target("exif" ALL)
 
@@ -67,8 +94,6 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 	add_compile_definitions(QT_MESSAGELOGCONTEXT)
 endif()
 
-# Make sure builds do not wind up in the source directory.
-find_package(SfMacros CONFIG REQUIRED)
 # Make sure builds do not wind up in the source directory.
 find_package(SfBuildCheck CONFIG REQUIRED)
 if (SF_BUILD_QT)
