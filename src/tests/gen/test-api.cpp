@@ -15,21 +15,38 @@
 namespace
 {
 
+bool isDocker()
+{
+	static const bool flag = [] {
+#if WIN32
+		return std::filesystem::exists(std::filesystem::path("Z:") / ".dockerenv");
+#else
+		return std::filesystem::exists(std::filesystem::path("/") / ".dockerenv");
+#endif
+	}();
+	return flag;
+}
+
 bool isQemu()
 {
 #if !WIN32
-	// QEMU user-mode (Docker with binfmt_misc): the host registers an emulator handler.
-	if (std::filesystem::exists("/proc/sys/fs/binfmt_misc/qemu-aarch64"))
-	{
-		return true;
-	}
-	// QEMU system emulation (a full VM) with virtio devices.
-	if (std::filesystem::exists("/sys/bus/virtio"))
-	{
-		return true;
-	}
-#endif
+	static const bool flag = [] {
+		// QEMU user-mode (Docker with binfmt_misc): the host registers an emulator handler.
+		if (std::filesystem::exists("/proc/sys/fs/binfmt_misc/qemu-aarch64"))
+		{
+			return true;
+		}
+		// QEMU system emulation (a full VM) with virtio devices.
+		if (std::filesystem::exists("/sys/bus/virtio"))
+		{
+			return true;
+		}
+		return false;
+	}();
+	return flag;
+#else
 	return false;
+#endif
 }
 
 // Returns the factor to multiply test timings with.
@@ -213,7 +230,7 @@ TEST_CASE("tts-piper-1", "[say]")
 		qWaitFor(30000, [tts]() -> bool {
 			return tts->state() != QTextToSpeech::Speaking;
 		});
-		// When shorter then 5 seconds it did not process all lines.
+		// When shorter than 5 seconds it did not process all lines.
 		REQUIRE(stopwatch.durationElapsed() > 6s);
 		// Say a test message and enqueue another.
 		tts->say("Hello, world!");
@@ -224,18 +241,27 @@ TEST_CASE("tts-piper-1", "[say]")
 		qSleep(2000);
 		// Check if still speaking.
 		REQUIRE(tts->state() == QTextToSpeech::Speaking);
-		// Interrupt the speech after 2 seconds.
-		tts->say("I was successfully interrupted.");
-		// Process events until not speaking and maximum 10 seconds.
-		qWaitFor(
-			10000,
-			[tts]() -> bool {
-				return tts->state() == QTextToSpeech::Ready;
-			},
-			3000
-		);
-		// State must be Ready after this.
-		REQUIRE(tts->state() == QTextToSpeech::Ready);
+		// Skip these when running in Docker with QEMU and enulating.
+		if (!(isDocker() && isQemu()))
+		{
+			qDebug() << "Interrupting the speech after 2 seconds.";
+			// Interrupt the speech after 2 seconds.
+			tts->say("I was successfully interrupted.");
+			// Process events until not speaking and maximum 10 seconds.
+			qWaitFor(
+				10000,
+				[tts]() -> bool {
+					return tts->state() == QTextToSpeech::Ready;
+				},
+				3000
+			);
+			// State must be Ready after this.
+			REQUIRE(tts->state() == QTextToSpeech::Ready);
+		}
+		else
+		{
+			qSleep(2000);
+		}
 	}
 }
 

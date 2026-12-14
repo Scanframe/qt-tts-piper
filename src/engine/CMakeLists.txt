@@ -3,7 +3,7 @@ set(_TargetName "sf-tts-piper")
 project("${_TargetName}" LANGUAGES CXX)
 
 # Add the directory to find this source packages.
-Sf_AppendCmakePrefixPath("../../cmake")
+Sf_AppendPath("../../cmake" PREFIX)
 
 # Project for creating the piper library from source.
 find_package(SfPiperLib REQUIRED)

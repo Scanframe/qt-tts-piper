@@ -12,7 +12,7 @@
 			"cacheVariables": {
 				"ONNXRUNTIME_VERSION": {
 					"type": "STRING",
-					"value": "1.23.2"
+					"value": "1.23.0"
 				},
 				"PIPER_BUILD_LIB_ONLY": {
 					"type": "BOOL",
