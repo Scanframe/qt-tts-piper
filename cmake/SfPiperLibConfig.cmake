@@ -86,7 +86,7 @@ unset(__TMP__)
 #       QUALITY  <quality> # e.g. "medium"
 #       [MODELS_DIR <dir>]
 #   )
-function(sfDownloadPiperModels)
+function(Sf_DownloadPiperModels)
 	cmake_parse_arguments(_ARG "DEFAULT" "LANGUAGE;REGION;DATASET;QUALITY;MODELS_DIR" "" ${ARGN})
 	find_package(Python3 REQUIRED COMPONENTS Interpreter)
 	# models.py lives one level above the cmake/ directory (i.e. the project root).

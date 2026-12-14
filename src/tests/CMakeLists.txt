@@ -29,4 +29,4 @@ target_compile_definitions("${TEST_TARGET}" PRIVATE TARGET_QT)
 # Should be linked to the main library, as well as the Catch2 testing library
 target_link_libraries("${TEST_TARGET}" PRIVATE Catch2::Catch2 Qt::Core Qt::TextToSpeech)
 # Add the as a test application under the label 'Catch2'.
-Sf_AddTest("${TEST_TARGET}" "Catch2")
+Sf_AddTest("${TEST_TARGET}" LABEL "Catch2" OPTIONS --order lex)

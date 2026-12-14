@@ -96,15 +96,21 @@ endif()
 
 # Make sure builds do not wind up in the source directory.
 find_package(SfBuildCheck CONFIG REQUIRED)
+# When QT is required for building.
 if (SF_BUILD_QT)
-	# Get the Qt version from the 'build.ini' file.
-	ini_read_value(_QtVer "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "qt-ver" "6.10.1")
-	# Install/fetch the Qt Libraries when ENV{QT_VER_DIR} is not set.
-	find_package(SfQtLibrary "${_QtVer}" CONFIG REQUIRED)
+	# Get the Qt version from the 'SF_QT_VERSION' environment variable if possible.
+	Sf_ReadEnvironmentValue(_Version "SF_QT_VERSION")
+	# When not use the ini-file.
+	if (NOT _Version)
+		# Get the Qt version from the 'build.ini' file or the ENVVAR 'SF_QT_VERSION' or finally the passed default.
+		Sf_ReadIniValue(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "qt-ver")
+	endif ()
+	# Install/fetch the Qt Libraries.
+	find_package(SfQtLibrary "${_Version}" CONFIG REQUIRED)
 endif ()
 
 # Set the C++ standard to 20 even when Qt6 framework is build using C++17.
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_STANDARD 17)
 
 # Show all information on the current toolchain and system and host.
@@ -112,7 +118,7 @@ Sf_ToolChainInfo()
 
 if (SF_BUILD_TESTING)
 	# Pin the version for the SfCatch2 package other then the default.
-	ini_read_value(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "catch2-ver" "3.12.0")
+	Sf_ReadIniValue(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "catch2-ver" DEFAULT "3.12.0")
 	find_package(SfCatch2 "${_Version}" CONFIG)
 	# Prevents Catch2 from adding targets.
 	set_property(GLOBAL PROPERTY CTEST_TARGETS_ADDED 1)
@@ -131,7 +137,7 @@ endif ()
 add_subdirectory(src)
 
 if (SF_BUILD_TESTING)
-	sfDownloadPiperModels(DEFAULT)
+	Sf_DownloadPiperModels(DEFAULT)
 endif ()
 
 # Windows 11 need onnxruntime library next to the executable since itself has an older version present.
@@ -170,22 +176,24 @@ install(TARGETS "sf-tts-piper"
 	LIBRARY DESTINATION "lib/texttospeech" COMPONENT "${SF_DEFAULT_COMPONENT_NAME}"
 )
 
-# Add Doxygen document project.
-if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/doc")
-	add_subdirectory(doc)
-endif ()
-
 # Set the 'RUNPATH' for all targets and report each target's values.
 sf_SetRunPath(REPORT)
 
-# Coverage report generator in the form af a test is added.
-# Only when testing is enabled and the build type is 'Coverage'.
-# This must be the last test added since it relies on previous the calls
-# to 'Sf_AddAsCoverageTest()'.
-Sf_AddTestCoverageReport("coverage-report" "${CMAKE_CURRENT_LIST_DIR}/bin/gcov" "--html flat --json --cleanup --verbose" "src")
+# Add Doxygen document project when this is the top level project.
+if (PROJECT_IS_TOP_LEVEL)
+	# Include Markdown files recursively except for the root of the project.
+	set(_md_includes "*.md" "doc/*.md" "docs/*.md" "cmake/lib/tpl/root/AGENTS.md" "cmake/lib/doc/*.md" "src/*.md")
+	# Add doxygen project when SfDoxygen was found.
+	find_package(SfDoxygen 1.16.1 CONFIG QUIET)
+	if (SfDoxygen_FOUND)
+		Sf_AddDoxygenDocument("document" THEME INCLUDE ${_md_includes} LOGO "doc/logo.png" MAIN "*")
+	endif ()
+endif ()
 
 # Add package build config when not building coverage.
-if (NOT CMAKE_BUILD_TYPE STREQUAL "Coverage")
+if (CMAKE_BUILD_TYPE STREQUAL "Coverage")
+	Sf_AddTestCoverageReport()
+else ()
 	if (EXISTS "${SF_CPACK_PREPARE_FILE}")
 		include("${SF_CPACK_PREPARE_FILE}")
 	endif ()
