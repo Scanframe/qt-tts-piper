@@ -1,7 +1,14 @@
+---
+title: Text-to-Speech Qt6 Plugin
+description: Text-to-Speech Qt6 Plugin
+ref: readme
+rank: 1000
+---
+
 # Piper1GPL Text-to-Speech Qt6 Plugin
 
 This project provides a [Qt6 Text-to-Speech (TTS)](https://doc.qt.io/qt-6/qttexttospeech-index.html) engine plugin that
-uses the [Piper](https://github.com/rhasspy/piper) TTS library for high-quality, local neural speech synthesis.
+uses the [Piper](https://github.com/scanframe-org/piper1-gpl) TTS library for high-quality, local neural speech synthesis.
 
 ## Overview
 

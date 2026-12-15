@@ -1,4 +1,11 @@
-# C++ Naming Conventions {#code-conventions}
+---
+title: Code Conventions
+description: Code Conventions
+ref: code-conventions
+rank: 1000
+---
+
+# C++ Naming Conventions
 
 ## Definitions
 

@@ -1,3 +1,10 @@
+---
+title: License
+description: License
+ref: license
+rank: 2000
+---
+
 # License
 
 Copyright (C) 2025 Scanframe

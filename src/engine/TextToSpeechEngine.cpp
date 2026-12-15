@@ -23,7 +23,7 @@ TextToSpeechEngine::TextToSpeechEngine(const QVariantMap& parameters, QObject* p
 	, _dirModels(getLibraryPath().parent_path().append("models"))
 	, _dirEspeakNgData(getLibraryPath().parent_path().append("espeak-ng-data"))
 	, _mediaDevices(this)
-	, _audioDevice(_mediaDevices.defaultAudioOutput())
+	, _audioDevice(QMediaDevices::defaultAudioOutput())
 	, _audioSink(nullptr)
 	, _stream(new AudioStream(this))
 	, _playSentry(false)
@@ -37,7 +37,7 @@ TextToSpeechEngine::TextToSpeechEngine(const QVariantMap& parameters, QObject* p
 	if (auto param_name = u"audioDeviceId"_s; parameters.contains(param_name))
 	{
 		auto ad_id = parameters.value(param_name).toString();
-		for (auto& aod: _mediaDevices.audioOutputs())
+		for (auto& aod: QMediaDevices::audioOutputs())
 			if (aod.id() == ad_id)
 			{
 				_audioDevice = aod;

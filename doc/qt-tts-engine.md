@@ -1,4 +1,11 @@
-# Engine & Worker {#qt-tts-engine}
+---
+title: Engine & Worker
+description: Engine & Worker
+ref: qt-tts-engine
+rank: 300
+---
+
+# Engine & Worker
 
 ## General
 
@@ -12,6 +19,8 @@ This all is event-driven.
 
 This sequence diagram illustrates the interaction between the Qt TTS Engine and the synthesizer worker thread.
 
+```plantuml
 @startuml sequence-diagram
 !include ./qt-tts-engine.puml
 @enduml
+```
