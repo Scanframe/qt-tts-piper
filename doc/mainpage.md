@@ -1,4 +1,11 @@
-# Piper Qt6 TTS Plugin {#main}
+---
+title: Piper Qt6 TTS Plugin
+description: Piper Qt6 TTS Plugin
+ref: main
+rank: 0
+---
+
+# Piper Qt6 TTS Plugin
 
 Generated from code by [Doxygen](https://www.doxygen.nl/) (_[GitHub](https://github.com/doxygen/doxygen.git)_).
 
@@ -14,6 +21,10 @@ For the plugin the [QTextToSpeech](https://doc.qt.io/qt-6/qtexttospeech.html) cl
 * `::sf::TextToSpeechEngine`
 * `::sf::TextToSpeechSynthesizer`
 
-### Pages
 
-@subpage qt-tts-engine
+## Some Pages
+
+* @subpage qt-tts-engine
+* @subpage development
+* \ref license
+

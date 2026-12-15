@@ -188,8 +188,9 @@ void TextToSpeechSynthesizer::synthesize()
 			break;
 		}
 		piper_audio_chunk chunk;
-		while ((result = piper_synthesize_next(_piper, &chunk)) != PIPER_DONE)
+		do
 		{
+			result = piper_synthesize_next(_piper, &chunk);
 			// Report the size of the synthesized chunk.
 			qCDebug(logCategoryEngine) << "Synthesized chunk bytes:" << chunk.num_samples * sizeof(sample_t);
 			if (result == PIPER_ERR_GENERIC)
@@ -206,8 +207,8 @@ void TextToSpeechSynthesizer::synthesize()
 				emit synthesisQueued();
 			// Allow access to the data again.
 			locker.unlock();
-		}
-		// Notify main thread when a buffer is synthesized to be send.
+		} while (!chunk.is_last);
+		// Notify main thread when a buffer is synthesized to be sent.
 		if (text.first == QueueFlag::qfSend)
 			emit synthesisQueued();
 	}

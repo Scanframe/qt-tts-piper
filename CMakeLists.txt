@@ -37,33 +37,6 @@ if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/user.cmake")
 	include("${CMAKE_CURRENT_LIST_DIR}/user.cmake")
 endif ()
 
-##
-## Fix for the ONNX Runtime download since the one in the Piper cmake config is gone from GitHub.
-## Newer version like Piper 1.8.0 are relying on the ONNX Runtime from Nuget.
-## Here another location (https://dl.photoprism.app/onnx/runtime/) overriding the default from the piper configuration.
-##
-set(ONNXRUNTIME_URL "" CACHE STRING "URL to download the ONNX Runtime from.")
-set(ONNXRUNTIME_URL "https://dl.photoprism.app/onnx/runtime/v${ONNXRUNTIME_VERSION}/onnxruntime-")
-if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
-	if (SF_ARCHITECTURE STREQUAL "x86_64")
-		string(APPEND ONNXRUNTIME_URL "linux-x64-${ONNXRUNTIME_VERSION}.tgz")
-	elseif (SF_ARCHITECTURE STREQUAL "aarch64")
-		string(APPEND ONNXRUNTIME_URL "linux-aarch64-${ONNXRUNTIME_VERSION}.tgz")
-	else ()
-		message(SEND_ERROR "Unsupported architecture: ${SF_ARCHITECTURE}")
-	endif ()
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-	if (SF_ARCHITECTURE STREQUAL "x86_64")
-		string(APPEND ONNXRUNTIME_URL "win-x64-${ONNXRUNTIME_VERSION}.zip")
-	elseif (SF_ARCHITECTURE STREQUAL "aarch64")
-		string(APPEND ONNXRUNTIME_URL "win-arm64-${ONNXRUNTIME_VERSION}.zip")
-	else ()
-		message(SEND_ERROR "Unsupported architecture: ${SF_ARCHITECTURE}")
-	endif ()
-else ()
-	message(SEND_ERROR "Unsupported platform: ${CMAKE_SYSTEM_NAME}")
-endif ()
-
 # Add top target for displaying info on the compiled target where Sf_AddExifTarget() is called on.
 add_custom_target("exif" ALL)
 
@@ -113,6 +86,9 @@ endif ()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_STANDARD 17)
 
+# Pin the version for the SfCatch2 package other then the default.
+find_package(SfPiperLib "1.8.0" CONFIG)
+
 # Show all information on the current toolchain and system and host.
 Sf_ToolChainInfo()
 
@@ -137,25 +113,11 @@ endif ()
 add_subdirectory(src)
 
 if (SF_BUILD_TESTING)
-	Sf_DownloadPiperModels(DEFAULT)
+	Sf_PiperDownloadModels(DEFAULT)
 endif ()
 
-# Windows 11 need onnxruntime library next to the executable since itself has an older version present.
-if (WIN32)
-	file(GLOB _Files "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/onnxruntime.*")
-else ()
-	file(GLOB _Files "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech/libonnxruntime.*")
-endif ()
-list(LENGTH _Files _FilesLength)
-if (_FilesLength EQUAL 0)
-	message(SEND_ERROR "Need onnxruntime library to be present in the build directory.")
-else ()
-	if (WIN32)
-		install(FILES ${_Files} DESTINATION "." COMPONENT "${SF_DEFAULT_COMPONENT_NAME}")
-	else ()
-		install(FILES ${_Files} DESTINATION "lib/texttospeech/" COMPONENT "${SF_DEFAULT_COMPONENT_NAME}")
-	endif ()
-endif ()
+Sf_PiperInstallOnnxRuntime()
+
 # Common models directory for any build.
 set(_ModelsDir "${CMAKE_CURRENT_LIST_DIR}/bin/models")
 # Get the real path of the models directory since it is a symlink (development only to save space).
@@ -176,23 +138,26 @@ install(TARGETS "sf-tts-piper"
 	LIBRARY DESTINATION "lib/texttospeech" COMPONENT "${SF_DEFAULT_COMPONENT_NAME}"
 )
 
-# Set the 'RUNPATH' for all targets and report each target's values.
-sf_SetRunPath(REPORT)
-
 # Add Doxygen document project when this is the top level project.
 if (PROJECT_IS_TOP_LEVEL)
-	# Include Markdown files recursively except for the root of the project.
-	set(_md_includes "*.md" "doc/*.md" "docs/*.md" "cmake/lib/tpl/root/AGENTS.md" "cmake/lib/doc/*.md" "src/*.md")
 	# Add doxygen project when SfDoxygen was found.
 	find_package(SfDoxygen 1.16.1 CONFIG QUIET)
 	if (SfDoxygen_FOUND)
-		Sf_AddDoxygenDocument("document" THEME INCLUDE ${_md_includes} LOGO "doc/logo.png" MAIN "*")
+		Sf_AddDoxygenDocument("document"
+			INCLUDE "*.md" "doc/*.md"
+			LOGO "doc/logo.png"
+			THEME
+			MAIN "doc/mainpage.md"
+		)
 	endif ()
 endif ()
 
+# Set the 'RUNPATH' for all targets and report each target's values.
+sf_SetRunPath(REPORT)
+
 # Add package build config when not building coverage.
 if (CMAKE_BUILD_TYPE STREQUAL "Coverage")
-	Sf_AddTestCoverageReport()
+	Sf_AddTestCoverageReport(DIRECTORIES "src" OUTPUT "${CMAKE_CURRENT_LIST_DIR}/bin/gcov")
 else ()
 	if (EXISTS "${SF_CPACK_PREPARE_FILE}")
 		include("${SF_CPACK_PREPARE_FILE}")

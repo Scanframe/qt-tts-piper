@@ -1,3 +1,10 @@
+---
+title: Agent Instructions
+description: Agent Instructions
+ref: agents
+rank: 1010
+---
+
 # Agent Instructions: C++ Project
 
 ## General
@@ -58,8 +65,8 @@ Key points:
 
 ## Architecture
 
-- **Plugin Path**: The TTS engine plugin must be installed into a `texttospeech` subdirectory within the Qt plugins
-  directory for discovery.
+- **Plugin Path**: The TTS engine plugin must be installed into a `texttospeech` subdirectory
+  within the Qt plugins directory for discovery.
 - **Dependencies**: Be mindful of the `piper1-gpl` dependency which enforces the GPL-3.0 license.
 
 ## Testing Strategy
@@ -74,4 +81,5 @@ Conventional commits are described in the document '[semantic-versioning.md](cma
 
 ### Code Reviewing
 
-For reviewing look at document [reviewer-doc.md](cmake/lib/doc/reviewer-doc.md "Convention for reviewing documentation.")
+For reviewing look at
+document [reviewer-doc.md](cmake/lib/doc/reviewer-doc.md "Convention for reviewing documentation.")
