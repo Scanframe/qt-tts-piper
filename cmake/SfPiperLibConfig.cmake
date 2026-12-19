@@ -10,7 +10,7 @@ include(FetchContent)
 # Function to create isolating scope for global variables having effect on tha call to FetchContent_MakeAvailable().
 function(_piper_fetch_amd_make_available_)
 	# Make repository only build the piper library and ignore the Python part.
-	set(PIPER_BUILD_LIB_ONLY ON)
+	set(PIPER_LIB_ONLY ON)
 	# Ignore install rules.
 	set(CMAKE_SKIP_INSTALL_RULES TRUE)
 	# Force PIC compilation for the Piper library.

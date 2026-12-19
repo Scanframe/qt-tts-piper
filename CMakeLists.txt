@@ -86,14 +86,14 @@ endif ()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_STANDARD 17)
 
-# Pin the version for the SfCatch2 package other then the default.
-find_package(SfPiperLib "1.8.0" CONFIG)
+# Pin the version for the package other then the default.
+find_package(SfPiperLib "1.9.1" CONFIG)
 
 # Show all information on the current toolchain and system and host.
 Sf_ToolChainInfo()
 
 if (SF_BUILD_TESTING)
-	# Pin the version for the SfCatch2 package other then the default.
+	# Pin the version for the package other then the default.
 	Sf_ReadIniValue(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "catch2-ver" DEFAULT "3.12.0")
 	find_package(SfCatch2 "${_Version}" CONFIG)
 	# Prevents Catch2 from adding targets.
